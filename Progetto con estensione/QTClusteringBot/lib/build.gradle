@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // La libreria ufficiale per far funzionare il Bot Telegram
+    implementation 'org.telegram:telegrambots:6.7.0'
+    
+	implementation 'org.slf4j:slf4j-nop:2.0.12'
+
+    // Librerie base per i test
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation 'com.mysql:mysql-connector-j:8.0.33'
+}
+
+java {
+    toolchain {
+        // Impostato a Java 17 per massima compatibilità con il tuo progetto originario
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+jar {
+    manifest {
+        // Indica a Java da dove deve partire il programma
+        attributes 'Main-Class': 'telegram_bot.MainBot' 
+    }
+    
+    // Dice a Gradle di inserire TUTTE le librerie esterne (es. Telegram) nel JAR
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    
+    // Evita conflitti se ci sono file doppi nelle librerie
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

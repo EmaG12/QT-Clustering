@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    
+    implementation 'mysql:mysql-connector-java:8.0.33'
+}
+
+application {
+    // Classe che contiene il main
+    mainClass = 'server.MultiServer'
+}
+
+// Nome fisso per il jar generato
+jar {
+    archiveBaseName = 'QTServer'
+    archiveVersion = ''
+}
+
+// Genera un "fat jar" (tutte le librerie incluse nel JAR finale)
+tasks.withType(Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': application.mainClass
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
